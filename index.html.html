@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>นัดหมายเยี่ยมบ้าน – มิถุนายน 2569</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --purple-50: #EEEDFE;
+    --purple-200: #AFA9EC;
+    --purple-600: #534AB7;
+    --purple-800: #3C3489;
+    --gray-50: #F7F6F3;
+    --gray-100: #EDEDEA;
+    --gray-300: #C8C7C0;
+    --gray-500: #888780;
+    --gray-700: #444441;
+    --gray-900: #1C1C1A;
+    --red-100: #F7C1C1;
+    --red-700: #791F1F;
+    --green-100: #C0DD97;
+    --green-800: #27500A;
+  }
+
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--gray-50);
+    color: var(--gray-900);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* Header */
+  .page-header {
+    background: var(--purple-600);
+    color: #fff;
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .header-icon {
+    width: 44px; height: 44px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+  .header-text h1 { font-size: 18px; font-weight: 600; }
+  .header-text p { font-size: 13px; opacity: 0.8; margin-top: 2px; }
+
+  /* Layout */
+  .main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  /* Card */
+  .card {
+    background: #fff;
+    border: 1px solid var(--gray-100);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gray-700);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title span { font-size: 16px; }
+
+  /* Form */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .field label {
+    display: block;
+    font-size: 12px;
+    color: var(--gray-500);
+    margin-bottom: 5px;
+    font-weight: 500;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--gray-300);
+    border-radius: 8px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 14px;
+    color: var(--gray-900);
+    background: #fff;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .field input:focus, .field select:focus { border-color: var(--purple-600); }
+  .field input::placeholder { color: var(--gray-300); }
+
+  .btn-add {
+    background: var(--purple-600);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 20px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn-add:hover { background: var(--purple-800); }
+  .btn-add:active { transform: scale(0.97); }
+
+  .err { font-size: 12px; color: var(--red-700); display: none; margin-left: 10px; }
+
+  /* Success toast */
+  .toast {
+    position: fixed;
+    bottom: 1.5rem; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--green-800);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 200;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Calendar */
+  .cal-month-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--purple-600);
+    text-align: center;
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+  }
+  .cal-header {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .cal-dname {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gray-500);
+    padding: 4px 0;
+  }
+  .cal-dname:first-child { color: #C0392B; }
+  .cal-dname:last-child { color: #2980B9; }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .cal-day {
+    min-height: 74px;
+    border: 1px solid var(--gray-100);
+    border-radius: 10px;
+    padding: 5px 6px;
+    background: #fff;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .cal-day:hover { border-color: var(--purple-200); background: var(--purple-50); }
+  .cal-day.empty {
+    background: var(--gray-50);
+    border-color: transparent;
+    cursor: default;
+    pointer-events: none;
+  }
+  .cal-day.sun .day-num { color: #C0392B; }
+  .cal-day.sat .day-num { color: #2980B9; }
+
+  .day-num {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-700);
+    margin-bottom: 3px;
+  }
+  .day-count-badge {
+    display: inline-block;
+    background: var(--purple-600);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+    border-radius: 20px;
+    padding: 1px 7px;
+    margin-bottom: 3px;
+  }
+  .evt-chip {
+    font-size: 10px;
+    background: var(--purple-50);
+    color: var(--purple-800);
+    border: 1px solid var(--purple-200);
+    border-radius: 5px;
+    padding: 2px 5px;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+  }
+  .evt-more {
+    font-size: 10px;
+    color: var(--purple-600);
+    font-weight: 500;
+  }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100;
+    padding: 1rem;
+  }
+  .modal {
+    background: #fff;
+    border-radius: 16px;
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 360px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  }
+  .modal-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 1rem;
+  }
+  .modal-date {
+    font-size: 15px; font-weight: 600; color: var(--purple-800);
+  }
+  .modal-sub {
+    font-size: 12px; color: var(--gray-500); margin-top: 2px;
+  }
+  .modal-close {
+    background: var(--gray-100);
+    border: none; border-radius: 50%;
+    width: 28px; height: 28px;
+    font-size: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--gray-700);
+    flex-shrink: 0;
+  }
+  .modal-close:hover { background: var(--gray-300); }
+
+  .modal-list { list-style: none; }
+  .modal-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 10px;
+    border-radius: 8px;
+    margin-bottom: 4px;
+    background: var(--gray-50);
+    gap: 8px;
+  }
+  .modal-name { font-size: 14px; font-weight: 500; color: var(--gray-900); }
+  .modal-time-badge {
+    background: var(--purple-600);
+    color: #fff;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 2px 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .modal-del {
+    background: none; border: none; color: var(--gray-500);
+    font-size: 18px; cursor: pointer; padding: 0 2px; line-height: 1;
+    flex-shrink: 0;
+  }
+  .modal-del:hover { color: var(--red-700); }
+
+  .modal-empty {
+    text-align: center; padding: 1.5rem;
+    font-size: 13px; color: var(--gray-500);
+  }
+  .modal-btn-close {
+    margin-top: 12px; width: 100%;
+    background: var(--purple-50); color: var(--purple-800);
+    border: 1px solid var(--purple-200);
+    border-radius: 8px; padding: 9px;
+    font-family: 'Sarabun', sans-serif; font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: background 0.15s;
+  }
+  .modal-btn-close:hover { background: var(--purple-200); }
+
+  /* Summary */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 0;
+  }
+  .stat-card {
+    background: var(--gray-50);
+    border-radius: 10px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .stat-num { font-size: 22px; font-weight: 600; color: var(--purple-600); }
+  .stat-label { font-size: 11px; color: var(--gray-500); margin-top: 2px; }
+
+  @media (max-width: 540px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .page-header { padding: 1.25rem 1rem; }
+    .card { padding: 1rem; }
+    .cal-day { min-height: 58px; }
+    .summary-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="header-icon">🏠</div>
+  <div class="header-text">
+    <h1>นัดหมายเยี่ยมบ้านนักเรียน</h1>
+    <p>โรงเรียนปทุมคงคา · มิถุนายน 2569</p>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- Summary -->
+  <div class="card">
+    <div class="card-title"><span>📊</span> ภาพรวม</div>
+    <div class="summary-grid">
+      <div class="stat-card">
+        <div class="stat-num" id="stat-total">0</div>
+        <div class="stat-label">นัดหมายทั้งหมด</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-days">0</div>
+        <div class="stat-label">วันที่มีนัด</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-remain">30</div>
+        <div class="stat-label">วันที่ว่าง</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <div class="card">
+    <div class="card-title"><span>✏️</span> เพิ่มนัดหมายใหม่</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>ชื่อ-สกุลนักเรียน</label>
+        <input type="text" id="inp-name" placeholder="เช่น สมศรี มีสุข">
+      </div>
+      <div class="field">
+        <label>วันที่ (มิถุนายน 2569)</label>
+        <select id="inp-date"></select>
+      </div>
+      <div class="field">
+        <label>เวลา</label>
+        <select id="inp-time"></select>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <button class="btn-add" onclick="addAppt()">+ เพิ่มนัดหมาย</button>
+      <span class="err" id="err-msg">⚠ กรุณากรอกชื่อนักเรียนก่อน</span>
+    </div>
+  </div>
+
+  <!-- Calendar -->
+  <div class="card">
+    <div class="card-title"><span>📅</span> ปฏิทินมิถุนายน 2569 <span style="font-size:12px;font-weight:400;color:var(--gray-500);margin-left:4px">· คลิกวันเพื่อดูรายละเอียด</span></div>
+    <div class="cal-month-label">มิถุนายน พ.ศ. 2569</div>
+    <div class="cal-header" id="cal-header"></div>
+    <div class="cal-grid" id="cal-grid"></div>
+  </div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal-bg" id="modal" style="display:none" onclick="bgClose(event)">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="modal-date" id="modal-date"></div>
+        <div class="modal-sub" id="modal-sub"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <ul class="modal-list" id="modal-list"></ul>
+    <button class="modal-btn-close" onclick="closeModal()">ปิด</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">✓ เพิ่มนัดหมายเรียบร้อย</div>
+
+<script>
+const DAYS_TH = ['อา','จ','อ','พ','พฤ','ศ','ส'];
+const JUNE_DAYS = 30;
+const JUNE_START_DOW = 1; // June 1, 2569 BE = Monday
+const BE_YEAR = 2569;
+
+let appts = [];
+let nextId = 1;
+let currentDay = null;
+
+// Build selects
+(function buildSelects(){
+  const dSel = document.getElementById('inp-date');
+  for(let d=1; d<=JUNE_DAYS; d++){
+    const dow = (JUNE_START_DOW + d - 1) % 7;
+    const opt = document.createElement('option');
+    opt.value = d;
+    opt.textContent = `${d} มิ.ย. ${BE_YEAR} (${DAYS_TH[dow]})`;
+    dSel.appendChild(opt);
+  }
+  const tSel = document.getElementById('inp-time');
+  for(let h=12; h<=21; h++){
+    [0,30].forEach(m=>{
+      const opt = document.createElement('option');
+      opt.value = h + (m/60);
+      opt.textContent = `${String(h).padStart(2,'0')}:${m===0?'00':'30'} น.`;
+      tSel.appendChild(opt);
+    });
+  }
+  // Build day names header
+  const hdr = document.getElementById('cal-header');
+  DAYS_TH.forEach((d,i)=>{
+    const el = document.createElement('div');
+    el.className = 'cal-dname';
+    el.textContent = d;
+    hdr.appendChild(el);
+  });
+})();
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+function addAppt(){
+  const name = document.getElementById('inp-name').value.trim();
+  const date = parseInt(document.getElementById('inp-date').value);
+  const time = parseInt(document.getElementById('inp-time').value);
+  const err = document.getElementById('err-msg');
+  if(!name){ err.style.display='inline'; return; }
+  err.style.display='none';
+  const timeVal = parseFloat(document.getElementById('inp-time').value);
+  const timeStr = document.getElementById('inp-time').options[document.getElementById('inp-time').selectedIndex].textContent.replace(' น.','');
+  appts.push({id: nextId++, name, date, time: timeVal, timeStr});
+  document.getElementById('inp-name').value = '';
+  renderCal();
+  updateStats();
+  showToast(`✓ เพิ่มนัด ${name} เวลา ${timeStr} เรียบร้อย`);
+}
+
+function delAppt(id){
+  appts = appts.filter(a=>a.id!==id);
+  renderCal();
+  updateStats();
+  if(currentDay) openModal(currentDay);
+}
+
+function updateStats(){
+  const total = appts.length;
+  const daysWithAppts = new Set(appts.map(a=>a.date)).size;
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-days').textContent = daysWithAppts;
+  document.getElementById('stat-remain').textContent = JUNE_DAYS - daysWithAppts;
+}
+
+function renderCal(){
+  const grid = document.getElementById('cal-grid');
+  let html = '';
+  for(let i=0; i<JUNE_START_DOW; i++) html += '<div class="cal-day empty"></div>';
+  for(let d=1; d<=JUNE_DAYS; d++){
+    const dow = (JUNE_START_DOW + d - 1) % 7;
+    const cls = dow===0 ? 'sun' : dow===6 ? 'sat' : '';
+    const da = appts.filter(a=>a.date===d).sort((a,b)=>a.time-b.time);
+    html += `<div class="cal-day ${cls}" onclick="openModal(${d})">`;
+    html += `<div class="day-num">${d}</div>`;
+    if(da.length>0){
+      html += `<div class="day-count-badge">${da.length} นัด</div>`;
+      da.slice(0,2).forEach(a=>{
+        html += `<div class="evt-chip">${a.timeStr} ${a.name}</div>`;
+      });
+      if(da.length>2) html += `<div class="evt-more">+${da.length-2} เพิ่มเติม</div>`;
+    }
+    html += '</div>';
+  }
+  const total = JUNE_START_DOW + JUNE_DAYS;
+  const rem = total % 7;
+  if(rem !== 0) for(let i=0; i<7-rem; i++) html += '<div class="cal-day empty"></div>';
+  grid.innerHTML = html;
+}
+
+function openModal(day){
+  currentDay = day;
+  const dow = (JUNE_START_DOW + day - 1) % 7;
+  const dayNames = ['วันอาทิตย์','วันจันทร์','วันอังคาร','วันพุธ','วันพฤหัสบดี','วันศุกร์','วันเสาร์'];
+  document.getElementById('modal-date').textContent = `${day} มิถุนายน ${BE_YEAR}`;
+  document.getElementById('modal-sub').textContent = dayNames[dow];
+  const da = appts.filter(a=>a.date===day).sort((a,b)=>a.time-b.time);
+  const list = document.getElementById('modal-list');
+  if(da.length===0){
+    list.innerHTML = '<div class="modal-empty">ยังไม่มีนัดหมายในวันนี้</div>';
+  } else {
+    list.innerHTML = da.map(a=>`
+      <li class="modal-item">
+        <span class="modal-name">${a.name}</span>
+        <span style="display:flex;align-items:center;gap:6px">
+          <span class="modal-time-badge">${a.timeStr} น.</span>
+          <button class="modal-del" onclick="delAppt(${a.id})" title="ลบนัด">×</button>
+        </span>
+      </li>`).join('');
+  }
+  document.getElementById('modal').style.display = 'flex';
+}
+
+function closeModal(){ document.getElementById('modal').style.display = 'none'; }
+function bgClose(e){ if(e.target===document.getElementById('modal')) closeModal(); }
+
+renderCal();
+updateStats();
+</script>
+</body>
+</html>
